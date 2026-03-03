@@ -1,0 +1,73 @@
+.resume-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.resume-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 360px;
+  width: 90%;
+  text-align: center;
+}
+
+.resume-title {
+  color: var(--color-btn-text);
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.resume-body {
+  color: #555;
+  font-size: 0.95rem;
+  margin-bottom: 1.5rem;
+}
+
+.resume-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.resume-btn {
+  padding: 0.6rem 1.5rem;
+  border-radius: 6px;
+  font-family: var(--font-family);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.15s;
+}
+
+.resume-btn:hover {
+  opacity: 0.85;
+}
+
+.resume-btn.primary {
+  background: var(--color-btn-text);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--color-btn-shadow);
+}
+
+.resume-btn.primary:active {
+  box-shadow: none;
+  transform: translateY(4px);
+}
+
+.resume-btn.ghost {
+  background: transparent;
+  color: #888;
+  border: 2px solid #ddd;
+}
+
+.resume-btn.ghost:hover {
+  border-color: #bbb;
+  color: #666;
+}

@@ -34,6 +34,7 @@ let getSettings: () => TimerSettings = () => DEFAULT_SETTINGS.timer;
 let onSessionComplete:
   | ((payload: { mode: SessionMode; durationSeconds: number }) => void)
   | null = null;
+let onTick: (() => void) | null = null;
 let intervalId: ReturnType<typeof setInterval> | null = null;
 
 export function setSettingsGetter(fn: () => TimerSettings): void {
@@ -44,6 +45,10 @@ export function setOnSessionComplete(
   fn: (payload: { mode: SessionMode; durationSeconds: number }) => void,
 ): void {
   onSessionComplete = fn;
+}
+
+export function setOnTick(fn: () => void): void {
+  onTick = fn;
 }
 
 // --- Internal helpers ---
@@ -95,6 +100,7 @@ function startInterval(): void {
       advanceCycle(true);
     } else {
       setRemainingSeconds(next);
+      onTick?.();
     }
   }, 1000);
 }
@@ -117,6 +123,7 @@ export function pause(): void {
     intervalId = null;
   }
   setRunning(false);
+  onTick?.();
 }
 
 export function resume(): void {
