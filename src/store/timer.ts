@@ -129,6 +129,16 @@ export function reset(): void {
   setRemainingSeconds(modeDuration(mode()));
 }
 
+export function switchMode(m: SessionMode): void {
+  if (intervalId !== null) {
+    clearInterval(intervalId);
+    intervalId = null;
+  }
+  setRunning(false);
+  setMode(m);
+  setRemainingSeconds(modeDuration(m));
+}
+
 export function skip(): void {
   if (intervalId !== null) {
     clearInterval(intervalId);
