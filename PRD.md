@@ -25,7 +25,7 @@ Defaults: 25 / 5 / 15 min. All durations are user-configurable.
 
 **Cycle logic:** Focus → Short Break → Focus → Short Break → Focus → Short Break → Focus → Long Break → repeat.
 
-The user can manually skip to any mode at any time.
+The user can skip to the next session at any time via a skip button; the cycle advances as if the current session completed normally (without recording it as completed).
 
 ---
 
@@ -61,11 +61,9 @@ The user can manually skip to any mode at any time.
 
 ### Tech Stack
 - **Language:** TypeScript (primary); Python is not required
-- **UI framework:** To be decided — candidates are React, Svelte, or SolidJS
+- **UI framework:** SolidJS
 - **Desktop packaging:** Tauri (preferred for small bundle size and native macOS feel) or Electron as fallback
-- **Storage:**
-  - Browser: `localStorage` or `IndexedDB`
-  - Desktop (Tauri): file-system JSON or SQLite via Tauri plugin
+- **Storage:** Dexie.js (IndexedDB) — works identically in browser and Tauri WebView, no adapter layer required
 - **Offline-first:** zero network calls; app must function fully without internet
 
 ### Platform Targets
@@ -77,7 +75,71 @@ The user can manually skip to any mode at any time.
 | iOS       | Phase 2 | Tauri mobile or PWA             |
 | Android   | Phase 2 | Tauri mobile or PWA             |
 
-The web and desktop builds share one codebase; platform-specific storage adapters are swapped via a thin abstraction layer.
+The web and desktop builds share one codebase; IndexedDB via Dexie.js is available in both environments without any platform-specific adapters.
+
+---
+
+## UI Design
+
+### Layout
+
+A single centered card on a solid-color background. All content is horizontally centered within the card.
+
+```
+┌─────────────────────────────────────────┐
+│  bg: #ba4949                            │
+│                                         │
+│  ▓Pomodoro▓  Short Break  Long Break  Custom  │
+│  ─────────  (active tab: #a43e3e)       │
+│                                         │
+│               25:00                     │
+│                                         │
+│      ┌──────────────────────────┐       │
+│      │          START           │       │
+│      └──────────────────────────┘       │
+│           (white btn, red text)         │
+│                                         │
+│              Session #1   ⏭ Skip        │
+└─────────────────────────────────────────┘
+```
+
+### Color Tokens
+
+| Token             | Value     | Usage                              |
+|-------------------|-----------|------------------------------------|
+| `--color-bg`      | `#ba4949` | Card background, START button text |
+| `--color-tab-active` | `#a43e3e` | Active tab background           |
+| `--color-text`    | `#ffffff` | All text, inactive tab labels      |
+| `--color-btn-bg`  | `#ffffff` | START button background            |
+
+### Typography
+
+- **Font:** `Arial Rounded MT Bold`, falling back to a system rounded sans-serif (`ui-rounded`, `Nunito`, `sans-serif`)
+- **Countdown:** large, e.g. `5rem` or `4rem`, bold, `letter-spacing: 0.02em`
+- **Tab labels:** `0.9rem`, normal weight for inactive; bold for active
+- **Session counter:** `0.85rem`, slightly muted opacity (`opacity: 0.8`)
+
+### Components
+
+**Tabs**
+- Four labels across the top of the card: `Pomodoro`, `Short Break`, `Long Break`, `Custom`
+- Active tab has `background: #a43e3e`, rounded top corners, no underline
+- Inactive tabs are plain text, no background
+- Clicking a tab switches the mode and resets (or prompts to reset) the timer
+
+**Countdown display**
+- Format: `MM:SS`
+- Centered, large mono-spaced or tabular-nums to prevent layout shift on tick
+
+**START button**
+- Full-width within a center column (roughly 60% of card width)
+- `background: #ffffff`, `color: #ba4949`, `border-radius: 4px`
+- 3D / clickable feel: `box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2)` on the bottom edge; depresses on `:active` by shifting `translateY(2px)` and reducing shadow
+
+**Session counter + Skip**
+- Bottom of the card, displayed as a row: `Session #1` on the left, `⏭ Skip` on the right
+- Skip advances the cycle to the next session without marking the current one as completed
+- Skip is a small ghost/text button (white text, no background, no border) so it doesn't compete visually with START
 
 ---
 
