@@ -4,6 +4,7 @@
   --color-bg-long: #397097;
   --color-btn-text: #ba4949;
   --color-btn-shadow: #a34242;
+  --color-card-body: #555;
   --font-family: "Arial Rounded MT Bold", ui-rounded, Nunito, sans-serif;
 
   font-family: var(--font-family);

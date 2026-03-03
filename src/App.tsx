@@ -22,7 +22,7 @@ function App() {
 
   function handleFresh(): void {
     setSavedState(null);
-    db.timerState.delete(1);
+    db.timerState.delete(1).catch(console.error);
   }
 
   return (

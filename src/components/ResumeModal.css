@@ -24,7 +24,7 @@
 }
 
 .resume-body {
-  color: #555;
+  color: var(--color-card-body);
   font-size: 0.95rem;
   margin-bottom: 1.5rem;
 }
@@ -57,8 +57,17 @@
 }
 
 .resume-btn.primary:active {
-  box-shadow: none;
-  transform: translateY(4px);
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--color-btn-shadow);
+}
+
+.resume-btn:focus-visible {
+  outline: 2px solid var(--color-btn-text);
+  outline-offset: 2px;
+}
+
+.resume-btn.ghost:focus-visible {
+  outline: 2px solid #888;
 }
 
 .resume-btn.ghost {

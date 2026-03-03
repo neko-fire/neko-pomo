@@ -60,6 +60,11 @@ function modeDuration(m: SessionMode): number {
   return s.longBreakMinutes * 60;
 }
 
+// Exported helper: duration for any mode using live settings (used by persistence).
+export function durationForMode(m: SessionMode): number {
+  return modeDuration(m);
+}
+
 function advanceCycle(didComplete: boolean): void {
   const currentMode = mode();
 
@@ -98,6 +103,7 @@ function startInterval(): void {
       setRemainingSeconds(0);
       setRunning(false);
       advanceCycle(true);
+      onTick?.(); // flush post-advance state
     } else {
       setRemainingSeconds(next);
       onTick?.();
@@ -115,6 +121,7 @@ export function start(): void {
   setRemainingSeconds(modeDuration(mode()));
   setRunning(true);
   startInterval();
+  onTick?.();
 }
 
 export function pause(): void {
@@ -139,6 +146,7 @@ export function reset(): void {
   }
   setRunning(false);
   setRemainingSeconds(modeDuration(mode()));
+  onTick?.();
 }
 
 export function switchMode(m: SessionMode): void {
@@ -149,6 +157,7 @@ export function switchMode(m: SessionMode): void {
   setRunning(false);
   setMode(m);
   setRemainingSeconds(modeDuration(m));
+  onTick?.();
 }
 
 export function skip(): void {
@@ -158,12 +167,22 @@ export function skip(): void {
   }
   setRunning(false);
   advanceCycle(false);
+  onTick?.();
 }
 
 export function restoreState(state: TimerState): void {
+  if (intervalId !== null) {
+    clearInterval(intervalId);
+    intervalId = null;
+  }
   setMode(state.mode);
   setRemainingSeconds(state.remainingSeconds);
-  setRunning(state.running);
   setCyclePosition(state.cyclePosition);
   setSessionCount(state.sessionCount);
+  if (state.running) {
+    setRunning(true);
+    startInterval();
+  } else {
+    setRunning(false);
+  }
 }

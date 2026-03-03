@@ -1,10 +1,4 @@
-import {
-  db,
-  DEFAULT_SETTINGS,
-  type SessionMode,
-  type TimerSettings,
-  type TimerState,
-} from "../db";
+import { db, type TimerState } from "../db";
 import {
   mode,
   remainingSeconds,
@@ -12,13 +6,8 @@ import {
   cyclePosition,
   sessionCount,
   setOnTick,
+  durationForMode,
 } from "./timer";
-
-function fullDurationForMode(m: SessionMode, settings: TimerSettings): number {
-  if (m === "focus") return settings.focusMinutes * 60;
-  if (m === "short") return settings.shortBreakMinutes * 60;
-  return settings.longBreakMinutes * 60;
-}
 
 function flushState(): void {
   db.timerState.put({
@@ -35,28 +24,27 @@ function flushState(): void {
  * Initialize persistence: wire tick/visibility/unload handlers,
  * then check for a saved mid-session state.
  * Returns the saved state if mid-session, null otherwise.
+ * Gracefully degrades if IndexedDB is unavailable.
  */
 export async function initPersistence(): Promise<TimerState | null> {
-  // Wire tick callback to flush state on every tick and pause
-  setOnTick(flushState);
+  try {
+    setOnTick(flushState);
 
-  // Flush on visibility hidden (tab switch, minimize)
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") flushState();
-  });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") flushState();
+    });
 
-  // Flush on page unload (refresh, close)
-  window.addEventListener("beforeunload", () => flushState());
+    window.addEventListener("beforeunload", () => flushState());
 
-  // Check for saved mid-session state
-  const saved = await db.timerState.get(1);
-  if (!saved) return null;
+    const saved = await db.timerState.get(1);
+    if (!saved) return null;
 
-  const fullDuration = fullDurationForMode(saved.mode, DEFAULT_SETTINGS.timer);
-  const isMidSession =
-    saved.running || saved.remainingSeconds < fullDuration;
+    const fullDuration = durationForMode(saved.mode);
+    const isMidSession = saved.running || saved.remainingSeconds < fullDuration;
 
-  if (!isMidSession) return null;
-
-  return saved;
+    return isMidSession ? saved : null;
+  } catch (err) {
+    console.error("[persistence] init failed:", err);
+    return null;
+  }
 }
