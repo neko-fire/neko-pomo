@@ -5,6 +5,7 @@ import {
   remainingSeconds,
   running,
   sessionCount,
+  durationSeconds,
   start,
   pause,
   resume,
@@ -35,7 +36,7 @@ export default function TimerCard() {
   function handlePrimaryClick(): void {
     if (running()) {
       pause();
-    } else if (remainingSeconds() > 0 && remainingSeconds() < modeDurationFromMode(mode())) {
+    } else if (remainingSeconds() > 0 && remainingSeconds() < durationSeconds()) {
       // Timer was paused mid-countdown -- resume
       resume();
     } else {
@@ -72,13 +73,3 @@ export default function TimerCard() {
   );
 }
 
-/**
- * Get default duration for a mode in seconds.
- * This duplicates logic from the store but avoids exposing internal helpers.
- * It uses the default settings; once settings store is wired, this can be improved.
- */
-function modeDurationFromMode(m: SessionMode): number {
-  if (m === "focus") return 25 * 60;
-  if (m === "short") return 5 * 60;
-  return 15 * 60;
-}

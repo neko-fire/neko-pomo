@@ -38,6 +38,11 @@
   color: #fff;
 }
 
+.mode-tab:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 2px;
+}
+
 /* Countdown display */
 .countdown {
   font-family: var(--font-family);
@@ -63,14 +68,19 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   cursor: pointer;
-  box-shadow: 0 6px 0 var(--color-btn-shadow);
+  box-shadow: 0 4px 0 var(--color-btn-shadow);
   transition: transform 0.08s, box-shadow 0.08s;
   margin-bottom: 2rem;
 }
 
 .primary-btn:active {
-  transform: translateY(4px);
+  transform: translateY(2px);
   box-shadow: 0 2px 0 var(--color-btn-shadow);
+}
+
+.primary-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 2px;
 }
 
 /* Bottom row */
@@ -110,4 +120,9 @@
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(255, 255, 255, 0.8);
   color: #fff;
+}
+
+.skip-btn:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 2px;
 }

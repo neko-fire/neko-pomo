@@ -23,6 +23,11 @@ const [sessionCount, setSessionCount] = createSignal(
 
 export { mode, remainingSeconds, running, cyclePosition, sessionCount };
 
+// Reactive accessor: current mode's full duration in seconds (uses live settings).
+export function durationSeconds(): number {
+  return modeDuration(mode());
+}
+
 // --- Wiring hooks ---
 
 let getSettings: () => TimerSettings = () => DEFAULT_SETTINGS.timer;
