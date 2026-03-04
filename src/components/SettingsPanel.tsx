@@ -2,6 +2,7 @@ import { createSignal, onMount } from "solid-js";
 import {
   db,
   DEFAULT_SETTINGS,
+  type AmbientTrack,
   type Settings,
   type SoundSettings,
   type TimerSettings,
@@ -12,7 +13,7 @@ interface Props {
   onClose: () => void;
 }
 
-const AMBIENT_TRACKS = [
+const AMBIENT_TRACKS: { value: AmbientTrack; label: string }[] = [
   { value: "none", label: "None" },
   { value: "rain", label: "Rain" },
   { value: "white-noise", label: "White Noise" },
@@ -34,7 +35,7 @@ export default function SettingsPanel(props: Props) {
   );
 
   // --- Sound settings signals ---
-  const [ambientTrack, setAmbientTrack] = createSignal(
+  const [ambientTrack, setAmbientTrack] = createSignal<AmbientTrack>(
     DEFAULT_SETTINGS.sound.ambientTrack,
   );
   const [ambientVolume, setAmbientVolume] = createSignal(
@@ -170,7 +171,7 @@ export default function SettingsPanel(props: Props) {
             <select
               class="settings-select"
               value={ambientTrack()}
-              onChange={(e) => setAmbientTrack(e.currentTarget.value)}
+              onChange={(e) => setAmbientTrack(e.currentTarget.value as AmbientTrack)}
             >
               {AMBIENT_TRACKS.map((t) => (
                 <option value={t.value}>{t.label}</option>

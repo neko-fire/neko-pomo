@@ -29,8 +29,10 @@ export interface TimerSettings {
   longBreakInterval: number;
 }
 
+export type AmbientTrack = "none" | "rain" | "white-noise";
+
 export interface SoundSettings {
-  ambientTrack: string;
+  ambientTrack: AmbientTrack;
   ambientVolume: number;
   alertEnabled: boolean;
   alertVolume: number;

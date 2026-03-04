@@ -214,6 +214,7 @@ export function restoreState(state: TimerState): void {
   if (state.running) {
     setRunning(true);
     startInterval();
+    onTimerResume?.();
   } else {
     setRunning(false);
   }

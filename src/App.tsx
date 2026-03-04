@@ -18,6 +18,7 @@ import {
   playAmbient,
   setAudioSettingsGetter,
   stopAmbient,
+  syncAmbientVolume,
 } from "./store/audio";
 import {
   db,
@@ -59,6 +60,7 @@ function App() {
   }
   function onSoundSettingsUpdated(e: Event): void {
     currentSoundSettings = (e as CustomEvent<SoundSettings>).detail;
+    syncAmbientVolume(); // apply volume change live if ambient is playing
   }
   window.addEventListener("settings-updated", onTimerSettingsUpdated);
   window.addEventListener("sound-settings-updated", onSoundSettingsUpdated);

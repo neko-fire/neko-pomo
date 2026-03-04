@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, type SoundSettings } from "../db";
+import { DEFAULT_SETTINGS, type SoundSettings, type AmbientTrack } from "../db";
 
 // --- Settings accessor ---
 
@@ -25,14 +25,21 @@ let ambientGain: GainNode | null = null;
 /** Fill a mono AudioBuffer with brown noise (sounds like gentle rain). */
 function makeBrownNoiseBuffer(audioCtx: AudioContext): AudioBuffer {
   const sampleRate = audioCtx.sampleRate;
-  const seconds = 5; // short buffer that loops seamlessly
+  const seconds = 5;
   const buf = audioCtx.createBuffer(1, sampleRate * seconds, sampleRate);
   const data = buf.getChannelData(0);
   let last = 0;
+  // Prime the accumulator for one full buffer length so `last` converges to its
+  // ergodic distribution before we write the actual samples. This ensures the
+  // final sample is statistically compatible with the initial sample, avoiding
+  // an audible click at the loop boundary.
+  for (let i = 0; i < data.length; i++) {
+    last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+  }
   for (let i = 0; i < data.length; i++) {
     const white = Math.random() * 2 - 1;
     last = (last + 0.02 * white) / 1.02;
-    data[i] = last * 3.5; // boost after low-pass attenuation
+    data[i] = last * 3.5;
   }
   return buf;
 }
@@ -57,10 +64,12 @@ export function playAmbient(): void {
   const audioCtx = getCtx();
   if (audioCtx.state === "suspended") void audioCtx.resume();
 
-  const buffer =
-    settings.ambientTrack === "rain"
-      ? makeBrownNoiseBuffer(audioCtx)
-      : makeWhiteNoiseBuffer(audioCtx);
+  const bufferMap: Record<AmbientTrack, (ctx: AudioContext) => AudioBuffer> = {
+    none: makeWhiteNoiseBuffer, // unreachable: "none" exits above
+    rain: makeBrownNoiseBuffer,
+    "white-noise": makeWhiteNoiseBuffer,
+  };
+  const buffer = bufferMap[settings.ambientTrack](audioCtx);
 
   ambientGain = audioCtx.createGain();
   ambientGain.gain.value = settings.ambientVolume;
