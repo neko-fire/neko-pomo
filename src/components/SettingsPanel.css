@@ -1,0 +1,118 @@
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.settings-panel {
+  background: #fff;
+  border-radius: 12px;
+  padding: 2rem;
+  width: 320px;
+  color: #333;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+.settings-title {
+  font-family: var(--font-family);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-btn-text);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.settings-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.settings-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-family);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #555;
+}
+
+.settings-input {
+  width: 70px;
+  padding: 0.35rem 0.5rem;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  font-family: var(--font-family);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #333;
+  text-align: center;
+  transition: border-color 0.15s;
+}
+
+.settings-input:focus {
+  outline: none;
+  border-color: var(--color-btn-text);
+}
+
+/* Hide native spinner arrows */
+.settings-input::-webkit-outer-spin-button,
+.settings-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+.settings-input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+.settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.settings-cancel-btn {
+  background: transparent;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  color: #777;
+  font-family: var(--font-family);
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 0.45rem 1.1rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.settings-cancel-btn:hover {
+  border-color: #aaa;
+  color: #444;
+}
+
+.settings-save-btn {
+  background: var(--color-btn-text);
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  font-family: var(--font-family);
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 0.45rem 1.4rem;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.settings-save-btn:hover {
+  opacity: 0.88;
+}
+
+.settings-save-btn:focus-visible,
+.settings-cancel-btn:focus-visible {
+  outline: 2px solid var(--color-btn-text);
+  outline-offset: 2px;
+}

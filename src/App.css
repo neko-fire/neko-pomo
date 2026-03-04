@@ -46,10 +46,12 @@ body {
 .app-nav {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 0.25rem;
   max-width: 480px;
   margin: 0 auto;
-  padding: 0 1.5rem 0.5rem;
+  padding: 0 1rem 0.5rem;
+  position: relative;
 }
 
 .nav-tab {
@@ -78,4 +80,12 @@ body {
 .nav-tab:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.9);
   outline-offset: 2px;
+}
+
+.nav-tab-icon {
+  position: absolute;
+  right: 0.5rem;
+  font-size: 1.1rem;
+  padding: 0.4rem 0.6rem;
+  opacity: 0.8;
 }
