@@ -35,6 +35,9 @@ let onSessionComplete:
   | ((payload: { mode: SessionMode; durationSeconds: number }) => void)
   | null = null;
 let onTick: (() => void) | null = null;
+let onTimerStart: (() => void) | null = null;
+let onTimerResume: (() => void) | null = null;
+let onTimerStop: (() => void) | null = null;
 let intervalId: ReturnType<typeof setInterval> | null = null;
 
 export function setSettingsGetter(fn: () => TimerSettings): void {
@@ -49,6 +52,18 @@ export function setOnSessionComplete(
 
 export function setOnTick(fn: () => void): void {
   onTick = fn;
+}
+
+export function setOnTimerStart(fn: () => void): void {
+  onTimerStart = fn;
+}
+
+export function setOnTimerResume(fn: () => void): void {
+  onTimerResume = fn;
+}
+
+export function setOnTimerStop(fn: () => void): void {
+  onTimerStop = fn;
 }
 
 // --- Internal helpers ---
@@ -133,6 +148,7 @@ export function start(): void {
   setRemainingSeconds(modeDuration(mode()));
   setRunning(true);
   startInterval();
+  onTimerStart?.();
   onTick?.();
 }
 
@@ -142,6 +158,7 @@ export function pause(): void {
     intervalId = null;
   }
   setRunning(false);
+  onTimerStop?.();
   onTick?.();
 }
 
@@ -149,6 +166,7 @@ export function resume(): void {
   if (running()) return;
   setRunning(true);
   startInterval();
+  onTimerResume?.();
 }
 
 export function reset(): void {
@@ -169,6 +187,7 @@ export function switchMode(m: SessionMode): void {
   setRunning(false);
   setMode(m);
   setRemainingSeconds(modeDuration(m));
+  onTimerStop?.();
   onTick?.();
 }
 
@@ -178,6 +197,7 @@ export function skip(): void {
     intervalId = null;
   }
   setRunning(false);
+  onTimerStop?.();
   advanceCycle(false);
   onTick?.();
 }

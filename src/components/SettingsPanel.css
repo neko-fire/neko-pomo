@@ -13,6 +13,8 @@
   border-radius: 12px;
   padding: 2rem;
   width: 320px;
+  max-height: 90vh;
+  overflow-y: auto;
   color: #333;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
 }
@@ -22,8 +24,18 @@
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--color-btn-text);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
   text-align: center;
+}
+
+.settings-section-heading {
+  font-family: var(--font-family);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #aaa;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 1.25rem 0 0.75rem;
 }
 
 .settings-fields {
@@ -40,6 +52,11 @@
   font-size: 0.9rem;
   font-weight: 700;
   color: #555;
+  gap: 0.5rem;
+}
+
+.settings-label-indent {
+  opacity: 0.7;
 }
 
 .settings-input {
@@ -53,9 +70,10 @@
   color: #333;
   text-align: center;
   transition: border-color 0.15s;
+  flex-shrink: 0;
 }
 
-.settings-input:focus {
+.settings-input:focus-visible {
   outline: none;
   border-color: var(--color-btn-text);
 }
@@ -69,6 +87,64 @@
   -moz-appearance: textfield;
 }
 
+/* Select dropdown */
+.settings-select {
+  padding: 0.3rem 0.5rem;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  font-family: var(--font-family);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #333;
+  background: #fff;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  flex-shrink: 0;
+}
+
+.settings-select:focus-visible {
+  outline: none;
+  border-color: var(--color-btn-text);
+}
+
+/* Slider row */
+.settings-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.settings-slider {
+  width: 90px;
+  accent-color: var(--color-btn-text);
+  cursor: pointer;
+}
+
+.settings-slider:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.settings-slider-value {
+  font-family: var(--font-family);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #888;
+  width: 24px;
+  text-align: right;
+}
+
+/* Checkbox */
+.settings-checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-btn-text);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Actions row */
 .settings-actions {
   display: flex;
   justify-content: flex-end;

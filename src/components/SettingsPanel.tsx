@@ -1,12 +1,25 @@
 import { createSignal, onMount } from "solid-js";
-import { db, DEFAULT_SETTINGS, type Settings, type TimerSettings } from "../db";
+import {
+  db,
+  DEFAULT_SETTINGS,
+  type Settings,
+  type SoundSettings,
+  type TimerSettings,
+} from "../db";
 import "./SettingsPanel.css";
 
 interface Props {
   onClose: () => void;
 }
 
+const AMBIENT_TRACKS = [
+  { value: "none", label: "None" },
+  { value: "rain", label: "Rain" },
+  { value: "white-noise", label: "White Noise" },
+];
+
 export default function SettingsPanel(props: Props) {
+  // --- Timer settings signals ---
   const [focusMinutes, setFocusMinutes] = createSignal(
     DEFAULT_SETTINGS.timer.focusMinutes,
   );
@@ -20,7 +33,21 @@ export default function SettingsPanel(props: Props) {
     DEFAULT_SETTINGS.timer.longBreakInterval,
   );
 
-  // Hold the full settings record so handleSave preserves fields we don't edit (e.g. sound).
+  // --- Sound settings signals ---
+  const [ambientTrack, setAmbientTrack] = createSignal(
+    DEFAULT_SETTINGS.sound.ambientTrack,
+  );
+  const [ambientVolume, setAmbientVolume] = createSignal(
+    Math.round(DEFAULT_SETTINGS.sound.ambientVolume * 100),
+  );
+  const [alertEnabled, setAlertEnabled] = createSignal(
+    DEFAULT_SETTINGS.sound.alertEnabled,
+  );
+  const [alertVolume, setAlertVolume] = createSignal(
+    Math.round(DEFAULT_SETTINGS.sound.alertVolume * 100),
+  );
+
+  // Hold the full settings record so Save preserves unrelated fields.
   let existingSettings: Settings = DEFAULT_SETTINGS;
 
   onMount(async () => {
@@ -31,6 +58,10 @@ export default function SettingsPanel(props: Props) {
       setShortBreakMinutes(saved.timer.shortBreakMinutes);
       setLongBreakMinutes(saved.timer.longBreakMinutes);
       setLongBreakInterval(saved.timer.longBreakInterval);
+      setAmbientTrack(saved.sound.ambientTrack);
+      setAmbientVolume(Math.round(saved.sound.ambientVolume * 100));
+      setAlertEnabled(saved.sound.alertEnabled);
+      setAlertVolume(Math.round(saved.sound.alertVolume * 100));
     }
   });
 
@@ -41,9 +72,17 @@ export default function SettingsPanel(props: Props) {
       longBreakMinutes: longBreakMinutes(),
       longBreakInterval: longBreakInterval(),
     };
-    // Spread existing record to preserve fields we don't manage here (e.g. sound).
-    await db.settings.put({ ...existingSettings, id: 1, timer });
+    const sound: SoundSettings = {
+      ambientTrack: ambientTrack(),
+      ambientVolume: ambientVolume() / 100,
+      alertEnabled: alertEnabled(),
+      alertVolume: alertVolume() / 100,
+    };
+    await db.settings.put({ ...existingSettings, id: 1, timer, sound });
     window.dispatchEvent(new CustomEvent("settings-updated", { detail: timer }));
+    window.dispatchEvent(
+      new CustomEvent("sound-settings-updated", { detail: sound }),
+    );
     props.onClose();
   }
 
@@ -64,8 +103,10 @@ export default function SettingsPanel(props: Props) {
   return (
     <div class="settings-overlay" onClick={handleCancel}>
       <div class="settings-panel" onClick={(e) => e.stopPropagation()}>
-        <h2 class="settings-title">Timer Settings</h2>
+        <h2 class="settings-title">Settings</h2>
 
+        {/* Timer section */}
+        <h3 class="settings-section-heading">Timer</h3>
         <div class="settings-fields">
           <label class="settings-label">
             Focus (min)
@@ -80,7 +121,6 @@ export default function SettingsPanel(props: Props) {
               }
             />
           </label>
-
           <label class="settings-label">
             Short Break (min)
             <input
@@ -94,7 +134,6 @@ export default function SettingsPanel(props: Props) {
               }
             />
           </label>
-
           <label class="settings-label">
             Long Break (min)
             <input
@@ -108,7 +147,6 @@ export default function SettingsPanel(props: Props) {
               }
             />
           </label>
-
           <label class="settings-label">
             Long Break Interval (sessions)
             <input
@@ -121,6 +159,68 @@ export default function SettingsPanel(props: Props) {
                 clampInput(e.currentTarget.value, 1, 10, setLongBreakInterval)
               }
             />
+          </label>
+        </div>
+
+        {/* Sound section */}
+        <h3 class="settings-section-heading">Sound</h3>
+        <div class="settings-fields">
+          <label class="settings-label">
+            Ambient
+            <select
+              class="settings-select"
+              value={ambientTrack()}
+              onChange={(e) => setAmbientTrack(e.currentTarget.value)}
+            >
+              {AMBIENT_TRACKS.map((t) => (
+                <option value={t.value}>{t.label}</option>
+              ))}
+            </select>
+          </label>
+
+          <label class="settings-label">
+            Ambient Volume
+            <div class="settings-slider-row">
+              <input
+                class="settings-slider"
+                type="range"
+                min="0"
+                max="100"
+                value={ambientVolume()}
+                onInput={(e) =>
+                  setAmbientVolume(parseInt(e.currentTarget.value, 10))
+                }
+              />
+              <span class="settings-slider-value">{ambientVolume()}</span>
+            </div>
+          </label>
+
+          <label class="settings-label">
+            Alert Sounds
+            <input
+              class="settings-checkbox"
+              type="checkbox"
+              checked={alertEnabled()}
+              onChange={(e) => setAlertEnabled(e.currentTarget.checked)}
+            />
+          </label>
+
+          <label class="settings-label settings-label-indent">
+            Alert Volume
+            <div class="settings-slider-row">
+              <input
+                class="settings-slider"
+                type="range"
+                min="0"
+                max="100"
+                value={alertVolume()}
+                disabled={!alertEnabled()}
+                onInput={(e) =>
+                  setAlertVolume(parseInt(e.currentTarget.value, 10))
+                }
+              />
+              <span class="settings-slider-value">{alertVolume()}</span>
+            </div>
           </label>
         </div>
 

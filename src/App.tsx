@@ -5,8 +5,27 @@ import HistoryView from "./components/HistoryView";
 import ResumeModal from "./components/ResumeModal";
 import SettingsPanel from "./components/SettingsPanel";
 import { initPersistence } from "./store/persistence";
-import { restoreState, setOnSessionComplete, setSettingsGetter } from "./store/timer";
-import { db, DEFAULT_SETTINGS, type TimerSettings, type TimerState } from "./db";
+import {
+  restoreState,
+  setOnSessionComplete,
+  setOnTimerStart,
+  setOnTimerResume,
+  setOnTimerStop,
+  setSettingsGetter,
+} from "./store/timer";
+import {
+  playAlert,
+  playAmbient,
+  setAudioSettingsGetter,
+  stopAmbient,
+} from "./store/audio";
+import {
+  db,
+  DEFAULT_SETTINGS,
+  type SoundSettings,
+  type TimerSettings,
+  type TimerState,
+} from "./db";
 
 type View = "timer" | "history";
 
@@ -15,16 +34,38 @@ function App() {
   const [view, setView] = createSignal<View>("timer");
   const [showSettings, setShowSettings] = createSignal(false);
 
-  // Mutable variable shared between the getter closure and the event handler.
+  // Mutable settings references shared with store getter closures.
   let currentTimerSettings: TimerSettings = DEFAULT_SETTINGS.timer;
-  setSettingsGetter(() => currentTimerSettings);
+  let currentSoundSettings: SoundSettings = DEFAULT_SETTINGS.sound;
 
-  // Register settings listener synchronously so onCleanup can remove it.
-  function onSettingsUpdated(e: Event): void {
+  setSettingsGetter(() => currentTimerSettings);
+  setAudioSettingsGetter(() => currentSoundSettings);
+
+  // Wire audio callbacks to timer actions.
+  setOnTimerStart(() => {
+    playAlert("start");
+    playAmbient();
+  });
+  setOnTimerResume(() => {
+    playAmbient();
+  });
+  setOnTimerStop(() => {
+    stopAmbient();
+  });
+
+  // Register settings listeners synchronously so onCleanup can remove them.
+  function onTimerSettingsUpdated(e: Event): void {
     currentTimerSettings = (e as CustomEvent<TimerSettings>).detail;
   }
-  window.addEventListener("settings-updated", onSettingsUpdated);
-  onCleanup(() => window.removeEventListener("settings-updated", onSettingsUpdated));
+  function onSoundSettingsUpdated(e: Event): void {
+    currentSoundSettings = (e as CustomEvent<SoundSettings>).detail;
+  }
+  window.addEventListener("settings-updated", onTimerSettingsUpdated);
+  window.addEventListener("sound-settings-updated", onSoundSettingsUpdated);
+  onCleanup(() => {
+    window.removeEventListener("settings-updated", onTimerSettingsUpdated);
+    window.removeEventListener("sound-settings-updated", onSoundSettingsUpdated);
+  });
 
   onMount(async () => {
     setOnSessionComplete(({ mode, durationSeconds }) => {
@@ -35,12 +76,17 @@ function App() {
       db.sessions
         .add({ mode, startedAt, endedAt, durationSeconds, completed: true })
         .catch(console.error);
+      stopAmbient();
+      playAlert("end");
     });
 
-    // Load persisted settings and wire to timer store before restoring state.
+    // Load persisted settings before restoring timer state.
     try {
       const saved = await db.settings.get(1);
-      if (saved) currentTimerSettings = saved.timer;
+      if (saved) {
+        currentTimerSettings = saved.timer;
+        currentSoundSettings = saved.sound;
+      }
     } catch {
       // Fall back to defaults if IndexedDB is unavailable.
     }
