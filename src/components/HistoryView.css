@@ -1,0 +1,84 @@
+.history-view {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem 2rem;
+}
+
+.history-loading,
+.history-empty {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 1rem;
+  margin-top: 2rem;
+}
+
+.history-day {
+  margin-bottom: 1.75rem;
+}
+
+.history-day-header {
+  margin-bottom: 0.6rem;
+}
+
+.history-day-date {
+  font-family: var(--font-family);
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.history-day-summary {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.history-session-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.history-session-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 0.55rem 1rem;
+}
+
+.history-session-time {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+  min-width: 55px;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-session-badge {
+  font-family: var(--font-family);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 4px;
+  flex: 1;
+}
+
+.history-session-badge--focus {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.history-session-badge--short {
+  background: var(--color-bg-short-badge);
+}
+
+.history-session-badge--long {
+  background: var(--color-bg-long-badge);
+}
+
+.history-session-duration {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-variant-numeric: tabular-nums;
+}

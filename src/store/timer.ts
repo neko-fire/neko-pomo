@@ -83,11 +83,23 @@ function advanceCycle(didComplete: boolean): void {
     }
     setRemainingSeconds(modeDuration(mode()));
   } else if (currentMode === "short") {
+    if (didComplete) {
+      onSessionComplete?.({
+        mode: "short",
+        durationSeconds: modeDuration("short"),
+      });
+    }
     setCyclePosition((p) => p + 1);
     setMode("focus");
     setRemainingSeconds(modeDuration("focus"));
   } else {
     // long break
+    if (didComplete) {
+      onSessionComplete?.({
+        mode: "long",
+        durationSeconds: modeDuration("long"),
+      });
+    }
     setCyclePosition(0);
     setMode("focus");
     setRemainingSeconds(modeDuration("focus"));

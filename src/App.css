@@ -4,7 +4,8 @@
   --color-bg-long: #397097;
   --color-btn-text: #ba4949;
   --color-btn-shadow: #a34242;
-  --color-card-body: #555;
+  --color-bg-short-badge: rgba(56, 133, 138, 0.5);
+  --color-bg-long-badge: rgba(57, 112, 151, 0.5);
   --font-family: "Arial Rounded MT Bold", ui-rounded, Nunito, sans-serif;
 
   font-family: var(--font-family);
@@ -39,4 +40,42 @@ body {
 
 #root {
   width: 100%;
+}
+
+/* App navigation tabs */
+.app-nav {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 1.5rem 0.5rem;
+}
+
+.nav-tab {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
+  font-family: var(--font-family);
+  font-size: 0.95rem;
+  font-weight: 700;
+  padding: 0.4rem 1.2rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.nav-tab:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.nav-tab.active {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.nav-tab:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.9);
+  outline-offset: 2px;
 }
