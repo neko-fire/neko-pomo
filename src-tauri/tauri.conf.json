@@ -13,8 +13,10 @@
     "windows": [
       {
         "title": "neko-pomo",
-        "width": 800,
-        "height": 600
+        "width": 420,
+        "height": 620,
+        "resizable": false,
+        "center": true
       }
     ],
     "security": {
@@ -23,13 +25,24 @@
   },
   "bundle": {
     "active": true,
-    "targets": "all",
+    "targets": [
+      "dmg",
+      "app"
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ]
+    ],
+    "shortDescription": "A local-first Pomodoro timer",
+    "longDescription": "neko-pomo is a local-first Pomodoro timer app with focus sessions, break management, ambient sounds, and session history. All data stays on your device.",
+    "copyright": "© 2026 Martin Bayer",
+    "category": "public.app-category.productivity",
+    "macOS": {
+      "minimumSystemVersion": "10.15",
+      "exceptionDomain": null
+    }
   }
 }
