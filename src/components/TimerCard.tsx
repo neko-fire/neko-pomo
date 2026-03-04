@@ -1,4 +1,4 @@
-import { createMemo, createSignal, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, Show } from "solid-js";
 import type { SessionMode } from "../db";
 import {
   mode,
@@ -14,6 +14,17 @@ import {
 } from "../store/timer";
 import "./TimerCard.css";
 
+const runningModules = import.meta.glob<{ default: string }>(
+  "../assets/images/running/*",
+  { eager: true }
+);
+const pausedModules = import.meta.glob<{ default: string }>(
+  "../assets/images/pause/*",
+  { eager: true }
+);
+const runningImages = Object.values(runningModules).map((m) => m.default);
+const pausedImages = Object.values(pausedModules).map((m) => m.default);
+
 const TABS: { label: string; value: SessionMode }[] = [
   { label: "Pomodoro", value: "focus" },
   { label: "Short Break", value: "short" },
@@ -28,6 +39,31 @@ const MODE_LABELS: Record<SessionMode, string> = {
 
 export default function TimerCard() {
   const [pendingMode, setPendingMode] = createSignal<SessionMode | null>(null);
+  const [gifIndex, setGifIndex] = createSignal(
+    Math.floor(Math.random() * Math.max(runningImages.length, 1))
+  );
+
+  const currentImage = createMemo(() => {
+    if (running()) return runningImages[gifIndex() % runningImages.length] ?? null;
+    if (remainingSeconds() < durationSeconds()) return pausedImages[gifIndex() % pausedImages.length] ?? null;
+    return null;
+  });
+
+  function cycleGif(): void {
+    const pool = running() ? runningImages : pausedImages;
+    if (pool.length <= 1) return;
+    setGifIndex((i) => {
+      let next: number;
+      do { next = Math.floor(Math.random() * pool.length); } while (next === i % pool.length);
+      return next;
+    });
+  }
+
+  createEffect(() => {
+    running();
+    const pool = running() ? runningImages : pausedImages;
+    if (pool.length > 0) setGifIndex(Math.floor(Math.random() * pool.length));
+  });
 
   const formattedTime = createMemo(() => {
     const total = remainingSeconds();
@@ -102,9 +138,17 @@ export default function TimerCard() {
 
       <div class="countdown">{formattedTime()}</div>
 
-      <button class="primary-btn" onClick={handlePrimaryClick}>
-        {running() ? "PAUSE" : "START"}
-      </button>
+      <div class="btn-row">
+        <Show when={currentImage()}>
+          {(src) => <img src={src()} class="timer-gif" onClick={cycleGif} alt="" />}
+        </Show>
+        <button class="primary-btn" onClick={handlePrimaryClick}>
+          {running() ? "PAUSE" : "START"}
+        </button>
+        <Show when={currentImage()}>
+          {(src) => <img src={src()} class="timer-gif" onClick={cycleGif} alt="" />}
+        </Show>
+      </div>
 
       <div class="bottom-row">
         <span class="session-label">Session #{sessionCount() + 1}</span>

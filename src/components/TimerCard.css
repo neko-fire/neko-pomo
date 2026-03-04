@@ -129,7 +129,6 @@
   cursor: pointer;
   box-shadow: 0 4px 0 var(--color-btn-shadow);
   transition: transform 0.08s, box-shadow 0.08s;
-  margin-bottom: 2rem;
 }
 
 .primary-btn:active {
@@ -140,6 +139,23 @@
 .primary-btn:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.9);
   outline-offset: 2px;
+}
+
+/* GIF flanks row */
+.btn-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.timer-gif {
+  height: 3.2rem;
+  width: auto;
+  object-fit: contain;
+  cursor: pointer;
+  border-radius: 4px;
+  user-select: none;
 }
 
 /* Bottom row */
