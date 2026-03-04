@@ -43,6 +43,65 @@
   outline-offset: 2px;
 }
 
+/* Mode-switch warning */
+.mode-switch-warning {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  margin-bottom: 0.5rem;
+  max-width: 320px;
+}
+
+.mode-switch-warning-text {
+  font-family: var(--font-family);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 0 0.6rem;
+  line-height: 1.4;
+}
+
+.mode-switch-warning-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.mode-switch-cancel-btn,
+.mode-switch-confirm-btn {
+  font-family: var(--font-family);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.35rem 0.9rem;
+  border-radius: 6px;
+  cursor: pointer;
+  border: none;
+  transition: background-color 0.15s;
+}
+
+.mode-switch-cancel-btn {
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.mode-switch-cancel-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.8);
+  color: #fff;
+}
+
+.mode-switch-confirm-btn {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--color-btn-text, #333);
+}
+
+.mode-switch-confirm-btn:hover {
+  background: #fff;
+}
+
 /* Countdown display */
 .countdown {
   font-family: var(--font-family);

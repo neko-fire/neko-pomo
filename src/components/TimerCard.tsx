@@ -1,4 +1,4 @@
-import { createMemo } from "solid-js";
+import { createMemo, createSignal, Show } from "solid-js";
 import type { SessionMode } from "../db";
 import {
   mode,
@@ -20,7 +20,15 @@ const TABS: { label: string; value: SessionMode }[] = [
   { label: "Long Break", value: "long" },
 ];
 
+const MODE_LABELS: Record<SessionMode, string> = {
+  focus: "Pomodoro",
+  short: "Short Break",
+  long: "Long Break",
+};
+
 export default function TimerCard() {
+  const [pendingMode, setPendingMode] = createSignal<SessionMode | null>(null);
+
   const formattedTime = createMemo(() => {
     const total = remainingSeconds();
     const mins = Math.floor(total / 60);
@@ -30,7 +38,23 @@ export default function TimerCard() {
 
   function handleTabClick(m: SessionMode): void {
     if (m === mode()) return;
+    if (running()) {
+      setPendingMode(m);
+      return;
+    }
     switchMode(m);
+  }
+
+  function confirmSwitch(): void {
+    const target = pendingMode();
+    if (target === null) return;
+    setPendingMode(null);
+    switchMode(target);
+    start();
+  }
+
+  function cancelSwitch(): void {
+    setPendingMode(null);
   }
 
   function handlePrimaryClick(): void {
@@ -56,6 +80,25 @@ export default function TimerCard() {
           </button>
         ))}
       </div>
+
+      <Show when={pendingMode()}>
+        {(target) => (
+          <div class="mode-switch-warning">
+            <p class="mode-switch-warning-text">
+              A timer is already running. Switch to {MODE_LABELS[target()]}
+              {" "}and stop it?
+            </p>
+            <div class="mode-switch-warning-actions">
+              <button class="mode-switch-cancel-btn" onClick={cancelSwitch}>
+                Cancel
+              </button>
+              <button class="mode-switch-confirm-btn" onClick={confirmSwitch}>
+                Stop &amp; Switch
+              </button>
+            </div>
+          </div>
+        )}
+      </Show>
 
       <div class="countdown">{formattedTime()}</div>
 

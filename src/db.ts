@@ -20,6 +20,8 @@ export interface TimerState {
   running: boolean;
   cyclePosition: number;
   sessionCount: number;
+  /** Epoch ms when this state was last persisted. Used to compute elapsed time on restore. */
+  savedAt: number;
 }
 
 export interface TimerSettings {
@@ -53,6 +55,7 @@ export const DEFAULT_TIMER_STATE: TimerState = {
   running: false,
   cyclePosition: 0,
   sessionCount: 0,
+  savedAt: Date.now(),
 };
 
 export const DEFAULT_SETTINGS: Settings = {

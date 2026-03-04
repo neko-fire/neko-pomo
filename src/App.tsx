@@ -6,6 +6,7 @@ import ResumeModal from "./components/ResumeModal";
 import SettingsPanel from "./components/SettingsPanel";
 import { initPersistence } from "./store/persistence";
 import {
+  cyclePosition,
   restoreState,
   setOnSessionComplete,
   setOnTimerStart,
@@ -21,8 +22,13 @@ import {
   syncAmbientVolume,
 } from "./store/audio";
 import {
+  ensureNotificationPermission,
+  notifySessionComplete,
+} from "./store/notifications";
+import {
   db,
   DEFAULT_SETTINGS,
+  type SessionMode,
   type SoundSettings,
   type TimerSettings,
   type TimerState,
@@ -80,6 +86,20 @@ function App() {
         .catch(console.error);
       stopAmbient();
       playAlert("end");
+
+      // Determine the next mode (mirrors advanceCycle logic in timer.ts).
+      let nextMode: SessionMode;
+      if (mode === "focus") {
+        nextMode =
+          cyclePosition() >= currentTimerSettings.longBreakInterval - 1
+            ? "long"
+            : "short";
+      } else {
+        nextMode = "focus";
+      }
+
+      ensureNotificationPermission();
+      notifySessionComplete(mode, nextMode);
     });
 
     // Load persisted settings before restoring timer state.
