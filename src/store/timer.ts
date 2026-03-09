@@ -38,7 +38,12 @@ let onTick: (() => void) | null = null;
 let onTimerStart: (() => void) | null = null;
 let onTimerResume: (() => void) | null = null;
 let onTimerStop: (() => void) | null = null;
-let intervalId: ReturnType<typeof setInterval> | null = null;
+let worker: Worker | null = null;
+if (typeof Worker !== "undefined") {
+  worker = new Worker(new URL("../worker.ts", import.meta.url), {
+    type: "module",
+  });
+}
 
 export function setSettingsGetter(fn: () => TimerSettings): void {
   getSettings = fn;
@@ -121,30 +126,36 @@ function advanceCycle(didComplete: boolean): void {
   }
 }
 
-function startInterval(): void {
-  intervalId = setInterval(() => {
-    const next = remainingSeconds() - 1;
+let targetEndTime = 0;
+
+if (worker) {
+  worker.onmessage = () => {
+    if (!running()) return;
+    const next = Math.round((targetEndTime - Date.now()) / 1000);
     if (next <= 0) {
-      clearInterval(intervalId!);
-      intervalId = null;
+      worker?.postMessage("stop");
       setRemainingSeconds(0);
       setRunning(false);
       advanceCycle(true);
       onTick?.(); // flush post-advance state
     } else {
-      setRemainingSeconds(next);
-      onTick?.();
+      if (next !== remainingSeconds()) {
+        setRemainingSeconds(next);
+        onTick?.();
+      }
     }
-  }, 1000);
+  };
+}
+
+function startInterval(): void {
+  targetEndTime = Date.now() + remainingSeconds() * 1000;
+  worker?.postMessage("start");
 }
 
 // --- Actions ---
 
 export function start(): void {
-  if (intervalId !== null) {
-    clearInterval(intervalId);
-    intervalId = null;
-  }
+  worker?.postMessage("stop");
   setRemainingSeconds(modeDuration(mode()));
   setRunning(true);
   startInterval();
@@ -153,10 +164,7 @@ export function start(): void {
 }
 
 export function pause(): void {
-  if (intervalId !== null) {
-    clearInterval(intervalId);
-    intervalId = null;
-  }
+  worker?.postMessage("stop");
   setRunning(false);
   onTimerStop?.();
   onTick?.();
@@ -170,20 +178,14 @@ export function resume(): void {
 }
 
 export function reset(): void {
-  if (intervalId !== null) {
-    clearInterval(intervalId);
-    intervalId = null;
-  }
+  worker?.postMessage("stop");
   setRunning(false);
   setRemainingSeconds(modeDuration(mode()));
   onTick?.();
 }
 
 export function switchMode(m: SessionMode): void {
-  if (intervalId !== null) {
-    clearInterval(intervalId);
-    intervalId = null;
-  }
+  worker?.postMessage("stop");
   setRunning(false);
   setMode(m);
   setRemainingSeconds(modeDuration(m));
@@ -192,10 +194,7 @@ export function switchMode(m: SessionMode): void {
 }
 
 export function skip(): void {
-  if (intervalId !== null) {
-    clearInterval(intervalId);
-    intervalId = null;
-  }
+  worker?.postMessage("stop");
   setRunning(false);
   onTimerStop?.();
   advanceCycle(false);
@@ -203,10 +202,7 @@ export function skip(): void {
 }
 
 export function restoreState(state: TimerState): void {
-  if (intervalId !== null) {
-    clearInterval(intervalId);
-    intervalId = null;
-  }
+  worker?.postMessage("stop");
   setMode(state.mode);
   setRemainingSeconds(state.remainingSeconds);
   setCyclePosition(state.cyclePosition);
